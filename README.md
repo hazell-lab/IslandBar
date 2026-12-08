@@ -27,6 +27,8 @@ The island appears at the top-center of your main monitor. Look for the tray ico
 
 Run the logic checks any time: `dotnet run --project tests/IslandBar.CoreChecks`
 
+GitHub Actions builds the solution and runs the logic checks on Windows for every push to `main` and every pull request (`.github/workflows/tests.yml`).
+
 ## Package it
 
 ```powershell
