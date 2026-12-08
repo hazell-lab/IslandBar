@@ -1,0 +1,32 @@
+name: Build and check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a new push to the same branch or pull request cancels the older run
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # the app uses wpf, so the whole solution only builds on windows
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore IslandBar.sln
+      - run: dotnet build IslandBar.sln -c Release --no-restore
+      # exits with 1 if any check fails
+      - run: dotnet run --project tests/IslandBar.CoreChecks -c Release --no-build
